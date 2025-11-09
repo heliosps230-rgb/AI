@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GrokPro - Chatbot IA Profesional</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+  body {
+    background: #121212;
+    color: #ececec;
+    font-family: 'Inter', sans-serif;
+    margin: 0; padding: 0; height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: space-between;
+  }
+  header {
+    padding: 1rem; font-weight: 700; font-size: 1.6rem;
+    color: #4e94f3;
+    text-align: center;
+    user-select: none;
+  }
+  #chatbox {
+    background: #1f1f2f;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 600px;
+    height: 75vh;
+    overflow-y: auto;
+    padding: 1rem;
+    box-shadow: 0 0 20px #4e94f3aa;
+  }
+  .message {
+    max-width: 75%;
+    margin-bottom: 1rem;
+    padding: 12px 16px;
+    border-radius: 20px;
+    font-size: 1rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+  .message.user {
+    margin-left: auto;
+    background: #4e94f3;
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+  .message.bot {
+    margin-right: auto;
+    background: #2e2e42;
+    color: #c2c2d6;
+    border-bottom-left-radius: 4px;
+  }
+  #inputArea {
+    display: flex;
+    width: 90%;
+    max-width: 600px;
+    margin: 1rem 0 2rem;
+  }
+  #inputArea input[type="text"] {
+    flex: 1;
+    padding: 14px 18px;
+    border-radius: 20px 0 0 20px;
+    border: none;
+    font-size: 1rem;
+    outline: none;
+    color: #ececec;
+    background: #22222e;
+  }
+  #inputArea button {
+    background: #4e94f3;
+    border: none;
+    border-radius: 0 20px 20px 0;
+    padding: 0 24px;
+    font-size: 1rem;
+    cursor: pointer;
+    color: white;
+    font-weight: 700;
+    transition: background-color 0.3s ease;
+  }
+  #inputArea button:hover {
+    background-color: #3a73d1;
+  }
+  #loading {
+    font-style: italic;
+    color: #8888bb;
+    margin-left: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>GrokPro - Chatbot IA Profesional 🤖</header>
+
+<div id="chatbox" aria-live="polite" aria-label="Chat con GrokPro"></div>
+
+<div id="inputArea">
+  <input type="text" id="userInput" placeholder="Escribe tu pregunta aquí..." aria-label="Pregunta"/>
+  <button id="sendBtn" aria-label="Enviar pregunta">Enviar</button>
+  <span id="loading" hidden>GrokPro está pensando...</span>
+</div>
+
+<script>
+  const chatbox = document.getElementById("chatbox");
+  const userInput = document.getElementById("userInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const loading = document.getElementById("loading");
+
+  // Cambia esta URL por la URL pública de tu backend Replit
+  const backendURL = "https://TU_REPLIT_URL.repl.co/chat";
+
+  function agregarMensaje(texto, clase) {
+    const msg = document.createElement("div");
+    msg.className = "message " + clase;
+    msg.textContent = texto;
+    chatbox.appendChild(msg);
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }
+
+  async function enviarPregunta() {
+    const pregunta = userInput.value.trim();
+    if (!pregunta) return;
+
+    agregarMensaje(pregunta, "user");
+    userInput.value = "";
+    userInput.disabled = true;
+    sendBtn.disabled = true;
+    loading.hidden = false;
+
+    try {
+      const res = await fetch(backendURL, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({prompt: pregunta})
+      });
+      const data = await res.json();
+
+      if (data.answer) {
+        agregarMensaje(data.answer, "bot");
+      } else if (data.error) {
+        agregarMensaje("Error: " + data.error, "bot");
+      } else {
+        agregarMensaje("No he podido obtener respuesta.", "bot");
+      }
+
+    } catch (e) {
+      agregarMensaje("Error de conexión con el servidor.", "bot");
+    }
+
+    userInput.disabled = false;
+    sendBtn.disabled = false;
+    loading.hidden = true;
+    userInput.focus();
+  }
+
+  sendBtn.addEventListener("click", enviarPregunta);
+  userInput.addEventListener("keypress", e => {
+    if (e.key === "Enter") enviarPregunta();
+  });
+
+  // Mensaje inicial
+  window.onload = () => {
+    agregarMensaje("¡Hola! Soy GrokPro. Hazme cualquier pregunta y buscaré la mejor respuesta para ti.", "bot");
+    userInput.focus();
+  };
+</script>
+
+</body>
+</html>
